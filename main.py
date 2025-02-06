@@ -171,7 +171,7 @@ if __name__ == "__main__":
         # Simulation parameters
         time_increment = 300   # 5 minutes in seconds
         time_length = 24 * 3600  # 24 hours in seconds
-        sigma = 0.01       # Volatility
+        sigma = 0.017       # Volatility
         num_simulations = 100  # Number of paths to simulate
         
         # Run simulation with enhanced analysis

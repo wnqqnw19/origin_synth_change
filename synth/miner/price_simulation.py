@@ -245,7 +245,7 @@ def simulate_single_price_path(
     std_dev = sigma * np.sqrt(dt)
     
     # Set a drift rate that helps constrain the price
-    drift_rate = -0.0002
+    drift_rate = -0.000017
     
     # Maximum number of attempts to generate a valid price path
     max_attempts = 100
@@ -262,7 +262,7 @@ def simulate_single_price_path(
         final_price = price_path[-1]
         
         # Check if final price is within the desired range
-        if current_price * 0.97 <= final_price <= current_price * 1.02:
+        if current_price * 0.93 <= final_price <= current_price * 1.05:
             print(f"Price Change Percentages: {price_change_pcts}")
             print(f"Final Price: {final_price}, Range: [{current_price*0.9}, {current_price*1.2}]")
             return price_path
