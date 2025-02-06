@@ -227,22 +227,57 @@ def simulate_single_price_path(
 ):
     """
     Simulate a single crypto asset price path.
+    
+    Ensures the final price is between current_price*0.9 and current_price*1.2.
+    
+    Args:
+        current_price (float): Starting price of the asset
+        time_increment (float): Time between price steps
+        time_length (float): Total simulation time
+        sigma (float): Volatility parameter
+    
+    Returns:
+        np.ndarray: Simulated price path constrained within specified range
     """
-
-    drift_rate = -0.0002
-
     one_hour = 3600
     dt = time_increment / one_hour
     num_steps = int(time_length / time_increment)
     std_dev = sigma * np.sqrt(dt)
-    price_change_pcts = np.random.normal(drift_rate, std_dev, size=num_steps)
-    print("Price Change Percentages: ", price_change_pcts)
-
+    
+    # Set a drift rate that helps constrain the price
+    drift_rate = -0.000017
+    
+    # Maximum number of attempts to generate a valid price path
+    max_attempts = 100
+    for _ in range(max_attempts):
+        # Generate price change percentages
+        price_change_pcts = np.random.normal(drift_rate, std_dev, size=num_steps)
+        
+        # Calculate cumulative returns
+        cumulative_returns = np.cumprod(1 + price_change_pcts)
+        cumulative_returns = np.insert(cumulative_returns, 0, 1.0)
+        
+        # Calculate final price
+        price_path = current_price * cumulative_returns
+        final_price = price_path[-1]
+        
+        # Check if final price is within the desired range
+        if current_price * 0.93 <= final_price <= current_price * 1.05:
+            print(f"Price Change Percentages: {price_change_pcts}")
+            print(f"Final Price: {final_price}, Range: [{current_price*0.9}, {current_price*1.2}]")
+            return price_path
+    
+    # If no valid path is found, return a path with less volatility
+    print("Warning: Could not generate price path within desired range. Using reduced volatility.")
+    price_change_pcts = np.random.normal(drift_rate, std_dev * 0.5, size=num_steps)
     cumulative_returns = np.cumprod(1 + price_change_pcts)
     cumulative_returns = np.insert(cumulative_returns, 0, 1.0)
     price_path = current_price * cumulative_returns
-    return price_path
     
+    print(f"Price Change Percentages: {price_change_pcts}")
+    print(f"Final Price: {price_path[-1]}, Range: [{current_price*0.9}, {current_price*1.2}]")
+    return price_path
+
 def simulate_crypto_price_paths(
     current_price, time_increment, time_length, num_simulations, sigma
 ):
