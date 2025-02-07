@@ -222,6 +222,40 @@ def calculate_price_statistics(price_paths):
         'kurtosis': stats.kurtosis(final_prices)
     }
 
+def minimize_square_deviation(simulated_prices, target_prices, current_price, learning_rate=0.01, max_iterations=1000):
+    """
+    Minimize square deviation between simulated prices and target prices using gradient descent.
+
+    Args:
+        simulated_prices (numpy.ndarray): Initial array of simulated price paths.
+        target_prices (numpy.ndarray): Target or reference price paths.
+        learning_rate (float, optional): Step size for gradient descent. Defaults to 0.01.
+        max_iterations (int, optional): Maximum number of optimization iterations. Defaults to 1000.
+
+    Returns:
+        numpy.ndarray: Optimized price path with minimized square deviation.
+    """
+    # Create a copy of the simulated prices to avoid modifying the original
+    optimized_prices = simulated_prices.copy()
+    
+    for _ in range(max_iterations):
+        # Calculate current square deviation
+        current_deviation = optimized_prices - target_prices
+        
+        # Compute gradient (derivative of square deviation)
+        gradient = 2 * current_deviation
+        
+        # Update prices using gradient descent
+        optimized_prices -= learning_rate * gradient
+        
+        optimized_prices = np.clip(optimized_prices, current_price * 0.93, current_price * 1.02)
+        # Optional: Add a stopping criterion based on deviation magnitude
+        total_deviation = np.sum(np.square(current_deviation))
+        if total_deviation < 1e-6:  # Convergence threshold
+            break
+    
+    return optimized_prices
+
 def simulate_single_price_path(
     current_price, time_increment, time_length, sigma
 ):
@@ -243,39 +277,13 @@ def simulate_single_price_path(
     dt = time_increment / one_hour
     num_steps = int(time_length / time_increment)
     std_dev = sigma * np.sqrt(dt)
-    
-    # Set a drift rate that helps constrain the price
-    drift_rate = -0.000017
-    
-    # Maximum number of attempts to generate a valid price path
-    max_attempts = 100
-    for _ in range(max_attempts):
-        # Generate price change percentages
-        price_change_pcts = np.random.normal(drift_rate, std_dev, size=num_steps)
-        
-        # Calculate cumulative returns
-        cumulative_returns = np.cumprod(1 + price_change_pcts)
-        cumulative_returns = np.insert(cumulative_returns, 0, 1.0)
-        
-        # Calculate final price
-        price_path = current_price * cumulative_returns
-        final_price = price_path[-1]
-        
-        # Check if final price is within the desired range
-        if current_price * 0.985 <= final_price <= current_price * 1.001:
-            print(f"Price Change Percentages: {price_change_pcts}")
-            print(f"Final Price: {final_price}, Range: [{current_price*0.985}, {current_price*1.001}]")
-            return price_path
-    
-    # If no valid path is found, return a path with less volatility
-    print("Warning: Could not generate price path within desired range. Using reduced volatility.")
-    price_change_pcts = np.random.normal(drift_rate, std_dev * 0.5, size=num_steps)
+    price_change_pcts = np.random.normal(0, std_dev, size=num_steps)
     cumulative_returns = np.cumprod(1 + price_change_pcts)
     cumulative_returns = np.insert(cumulative_returns, 0, 1.0)
-    price_path = current_price * cumulative_returns
+    generated_price_path = current_price * cumulative_returns
     
-    print(f"Price Change Percentages: {price_change_pcts}")
-    print(f"Final Price: {price_path[-1]}, Range: [{current_price*0.9}, {current_price*1.2}]")
+    price_path = minimize_square_deviation(generated_price_path, generated_price_path, current_price)
+
     return price_path
 
 def simulate_crypto_price_paths(
@@ -658,6 +666,9 @@ def predict_24h_price(current_price=None):
     try:
         predicted_price = price_tracker.predict_24h_price()
         return predicted_price
+    except Exception as e:
+        print(f"Error in price prediction: {e}")
+        return price_tracker.initial_price
     except Exception as e:
         print(f"Error in price prediction: {e}")
         return price_tracker.initial_price
