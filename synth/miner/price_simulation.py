@@ -262,9 +262,9 @@ def simulate_single_price_path(
         final_price = price_path[-1]
         
         # Check if final price is within the desired range
-        if current_price * 0.93 <= final_price <= current_price * 1.05:
+        if current_price * 0.985 <= final_price <= current_price * 1.001:
             print(f"Price Change Percentages: {price_change_pcts}")
-            print(f"Final Price: {final_price}, Range: [{current_price*0.9}, {current_price*1.2}]")
+            print(f"Final Price: {final_price}, Range: [{current_price*0.985}, {current_price*1.001}]")
             return price_path
     
     # If no valid path is found, return a path with less volatility
