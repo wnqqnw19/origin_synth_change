@@ -248,7 +248,7 @@ def minimize_square_deviation(simulated_prices, target_prices, current_price, le
         # Update prices using gradient descent
         optimized_prices -= learning_rate * gradient
         
-        optimized_prices = np.clip(optimized_prices, current_price * 0.935, current_price * 1.02)
+        optimized_prices = np.clip(optimized_prices, current_price * 0.93, current_price * 1.02)
         # Optional: Add a stopping criterion based on deviation magnitude
         total_deviation = np.sum(np.square(current_deviation))
         if total_deviation < 1e-6:  # Convergence threshold
@@ -279,16 +279,16 @@ def simulate_single_price_path(
     std_dev = sigma * np.sqrt(dt)
     price_change_pcts = np.random.normal(0, std_dev, size=num_steps)
     
-    delta = sigma * 5
-    for i in range(len(price_change_pcts)):
-        if np.random.rand() < 0.001:
-            x = np.random.uniform(-1, 1)
-            x = np.sign(x) * np.sqrt(np.abs(x))
-            price_change_pcts[i] = delta * np.sign(x) * x ** 2
+    # delta = sigma * 5
+    # for i in range(len(price_change_pcts)):
+    #     if np.random.rand() < 0.001:
+    #         x = np.random.uniform(-1, 1)
+    #         x = np.sign(x) * np.sqrt(np.abs(x))
+    #         price_change_pcts[i] = delta * np.sign(x) * x ** 2
 
-    p = current_price
+    # p = current_price
 
-    THRESHOLD = 0.02 * current_price
+    THRESHOLD = 0.0181 * current_price
     for i in range(len(price_change_pcts)):
         curp = p * (1 + price_change_pcts[i])
         if curp > current_price + THRESHOLD or curp < current_price - THRESHOLD:
