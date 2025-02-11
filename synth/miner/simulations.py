@@ -37,7 +37,7 @@ def generate_simulations(
     print(f"Current {asset} price: {current_price}")
 
     # Standard deviation of the simulated price path
-    sigma = 0.0079
+    sigma = 0.003
 
     simulations = simulate_crypto_price_paths(
         current_price=current_price,

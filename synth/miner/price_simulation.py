@@ -246,9 +246,9 @@ def minimize_square_deviation(simulated_prices, target_prices, current_price, le
         gradient = 2 * current_deviation
         
         # Update prices using gradient descent
-        optimized_prices -= learning_rate * gradient * 0.1
+        optimized_prices -= learning_rate * gradient
         
-        optimized_prices = np.clip(optimized_prices, current_price * 0.935, current_price * 1.02)
+        optimized_prices = np.clip(optimized_prices, current_price * 0.936, current_price * 1.035)
         # Optional: Add a stopping criterion based on deviation magnitude
         total_deviation = np.sum(np.square(current_deviation))
         if total_deviation < 1e-6:  # Convergence threshold
